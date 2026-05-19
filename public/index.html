@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Avinash Shoppy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+  <!-- ── NAV ── -->
+  <nav class="nav" id="navbar">
+    <div class="nav-logo" onclick="showPage('store')">Avinash<span>Shoppy</span></div>
+    <div class="nav-links" id="nav-links">
+      <a class="nav-link" onclick="showPage('store')">Store</a>
+      <a class="nav-link" onclick="showPage('orders')" id="nav-orders" style="display:none">My Orders</a>
+      <a class="nav-link admin-link" onclick="showPage('admin')" id="nav-admin" style="display:none">⚙ Admin</a>
+    </div>
+    <div class="nav-right">
+      <button class="cart-btn" onclick="showPage('cart')" id="cart-btn" style="display:none">
+        🛒 Cart <span class="cart-badge" id="cart-badge">0</span>
+      </button>
+      <div class="nav-user" id="nav-user" style="display:none">
+        <span id="nav-username"></span>
+        <button class="btn-sm" onclick="logout()">Logout</button>
+      </div>
+      <button class="btn-login-nav" onclick="showPage('auth')" id="nav-login">Login</button>
+    </div>
+  </nav>
+
+  <!-- ── AUTH PAGE ── -->
+  <div class="page hidden" id="page-auth">
+    <div class="auth-wrap">
+      <div class="auth-deco">
+        <div class="deco-text">Avinash<br/>Shoppy</div>
+        <p>Shop smarter. Live better.</p>
+      </div>
+      <div class="auth-box">
+        <div class="auth-tabs">
+          <button class="tab active" id="t-login" onclick="switchTab('login')">Login</button>
+          <button class="tab" id="t-reg" onclick="switchTab('register')">Register</button>
+        </div>
+        <div id="f-login" class="auth-form">
+          <input type="email" id="l-email" placeholder="Email"/>
+          <input type="password" id="l-pass" placeholder="Password"/>
+          <button class="btn-primary" onclick="login()">Login →</button>
+          <p class="hint">Admin? Use <code>admin@shoppy.com / admin123</code></p>
+          <p class="err" id="l-err"></p>
+        </div>
+        <div id="f-reg" class="auth-form hidden">
+          <input type="text" id="r-name" placeholder="Full Name"/>
+          <input type="email" id="r-email" placeholder="Email"/>
+          <input type="password" id="r-pass" placeholder="Password (min 6)"/>
+          <button class="btn-primary" onclick="register()">Create Account →</button>
+          <p class="err" id="r-err"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STORE PAGE ── -->
+  <div class="page hidden" id="page-store">
+    <div class="store-hero">
+      <h1>Welcome to <span>Avinash Shoppy</span></h1>
+      <p>Quality products. Best prices. Fast delivery.</p>
+    </div>
+    <div class="store-toolbar">
+      <input type="text" id="search-box" placeholder="🔍 Search products..." oninput="filterProducts()"/>
+      <div class="category-filters" id="cat-filters"></div>
+    </div>
+    <div class="product-grid" id="product-grid">
+      <div class="loading">Loading products...</div>
+    </div>
+  </div>
+
+  <!-- ── CART PAGE ── -->
+  <div class="page hidden" id="page-cart">
+    <div class="container">
+      <h2 class="page-title">Your Cart 🛒</h2>
+      <div class="cart-layout">
+        <div class="cart-items" id="cart-items"></div>
+        <div class="cart-summary">
+          <h3>Order Summary</h3>
+          <div class="summary-rows" id="summary-rows"></div>
+          <div class="summary-total" id="summary-total"></div>
+          <div class="address-form" id="address-form">
+            <h4>Delivery Address</h4>
+            <input type="text" id="addr-street" placeholder="Street Address"/>
+            <input type="text" id="addr-city" placeholder="City"/>
+            <input type="text" id="addr-state" placeholder="State"/>
+            <input type="text" id="addr-pin" placeholder="Pincode"/>
+          </div>
+          <button class="btn-primary btn-checkout" onclick="checkout()" id="btn-checkout">Place Order</button>
+          <p class="err" id="checkout-err"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MY ORDERS PAGE ── -->
+  <div class="page hidden" id="page-orders">
+    <div class="container">
+      <h2 class="page-title">My Orders 📦</h2>
+      <div id="my-orders-list"></div>
+    </div>
+  </div>
+
+  <!-- ── ADMIN PAGE ── -->
+  <div class="page hidden" id="page-admin">
+    <div class="container">
+      <h2 class="page-title">⚙ Admin Panel</h2>
+      <div class="admin-tabs">
+        <button class="tab active" id="at-products" onclick="switchAdminTab('products')">Products</button>
+        <button class="tab" id="at-orders" onclick="switchAdminTab('orders')">All Orders</button>
+      </div>
+
+      <!-- Admin Products -->
+      <div id="admin-products">
+        <button class="btn-primary btn-add-product" onclick="openProductModal()">+ Add Product</button>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="admin-product-table">
+            <thead><tr><th>Icon</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+            <tbody id="admin-product-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Orders -->
+      <div id="admin-orders" class="hidden">
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Items</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody id="admin-order-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PRODUCT MODAL (Admin) ── -->
+  <div class="modal-overlay hidden" id="product-modal" onclick="closeProductModal(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="pm-title">Add Product</h3>
+        <button onclick="closeProductModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="pm-id"/>
+        <input type="text" id="pm-name" placeholder="Product Name *"/>
+        <textarea id="pm-desc" placeholder="Description" rows="2"></textarea>
+        <div class="form-row">
+          <input type="number" id="pm-price" placeholder="Price (₹) *" min="0"/>
+          <input type="number" id="pm-stock" placeholder="Stock *" min="0"/>
+        </div>
+        <input type="text" id="pm-category" placeholder="Category (e.g. Electronics)"/>
+        <input type="text" id="pm-image" placeholder="Emoji icon (e.g. 📱)"/>
+        <p class="err" id="pm-err"></p>
+        <button class="btn-primary" onclick="saveProduct()">Save Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUCCESS MODAL ── -->
+  <div class="modal-overlay hidden" id="success-modal">
+    <div class="modal success-modal">
+      <div class="success-icon">✅</div>
+      <h3>Order Placed!</h3>
+      <p>Your order has been placed successfully.</p>
+      <button class="btn-primary" onclick="closeSuccess()">Continue Shopping</button>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
